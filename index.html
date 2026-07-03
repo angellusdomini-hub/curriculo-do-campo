@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Currículo Interativo - Projeto de Vida</title>
+    <!-- Tailwind CSS for modern, rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for professional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Playfair Display for templates -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* A4 proportions container simulation on desktop screen */
+        .a4-canvas {
+            aspect-ratio: 1 / 1.4142;
+            width: 100%;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Webkit print settings to guarantee correct formatting */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                aspect-ratio: auto !important;
+                height: auto !important;
+            }
+            /* Avoid breaking section content across pages if possible */
+            .cv-section-block {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Custom scrollbar design for the form side */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+
+    <!-- Header / Branding Bar (Hidden in Print) -->
+    <header class="no-print bg-slate-900 text-white py-4 px-6 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 p-2.5 rounded-lg text-white shadow-inner flex items-center justify-center">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide">C.E. do Campo Jorgina Batista de Paula</h1>
+                    <p class="text-xs text-slate-400">Disciplina: Projeto de Vida &bull; 3º Ano do Ensino Médio</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs px-3 py-1.5 rounded-full font-medium">
+                    <i class="fa-solid fa-seedling mr-1"></i> Futuro & Carreira
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Form / Editor Panel (Left Side - Column Span 5) -->
+        <section class="no-print lg:col-span-5 bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-[calc(100vh-140px)] overflow-y-auto flex flex-col">
+            <div class="mb-5">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Editor do Currículo
+                    </h2>
+                    <span class="text-xs text-slate-500">Preencha e teste à direita</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Insira suas conquistas escolares, vivências e objetivos profissionais de forma prática.</p>
+            </div>
+
+            <!-- Quick Assist: Sample templates to load rural-themed examples -->
+            <div class="bg-emerald-50 border border-emerald-100 p-3.5 rounded-lg mb-5 text-xs text-emerald-800">
+                <div class="font-bold mb-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Dica de Projeto de Vida:
+                </div>
+                <p class="mb-2">A vida e o trabalho no campo desenvolvem liderança, cooperação e responsabilidade. Escolha um dos modelos para ver como organizar suas ideias de forma profissional!</p>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button type="button" onclick="loadSample('rural')" class="bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold px-2 py-1 rounded transition">
+                        🌾 Vivência no Campo / Agro
+                    </button>
+                    <button type="button" onclick="loadSample('jovem')" class="bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold px-2 py-1 rounded transition">
+                        🏢 Jovem Aprendiz / Acadêmico
+                    </button>
+                </div>
+            </div>
+
+            <!-- Editor Form Steps -->
+            <form id="editor-form" class="space-y-5 flex-grow" onsubmit="event.preventDefault();">
+                <!-- Section 1: Personal Info -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-1">1. Dados Pessoais</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo</label>
+                        <input type="text" id="input-nome" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="Ex: Roberto Carlos da Silva">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail Profissional</label>
+                            <input type="email" id="input-email" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="roberto.silva@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Telefone</label>
+                            <input type="text" id="input-tel" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="(43) 99999-0000">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade / Distrito / Bairro</label>
+                        <input type="text" id="input-endereco" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Bairro Laranjal, Ribeirão do Pinhal - PR">
+                    </div>
+                </div>
+
+                <!-- Section 2: Professional Goal -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-1">2. Objetivo</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">O que você busca?</label>
+                        <textarea id="input-objetivo" oninput="syncCanvas()" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500 resize-none" placeholder="Ex: Busca de vaga no setor de Jovem Aprendiz Administrativo ou vaga operacional em cooperativas da região..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Section 3: School / Education -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-1">3. Formação Escolar</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Instituição de Ensino</label>
+                        <input type="text" id="input-escola" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded bg-slate-50 cursor-not-allowed" value="Colégio Estadual do Campo Jorgina Batista de Paula" readonly>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Série / Grau</label>
+                            <input type="text" id="input-grau" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded bg-slate-50 cursor-not-allowed" value="3º Ano do Ensino Médio" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Conclusão</label>
+                            <input type="text" id="input-conclusao" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Dezembro de 2026">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Dynamic Experiences and Projects -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b pb-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">4. Experiências & Projetos</h3>
+                        <button type="button" onclick="addExperience()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-2.5 py-1 rounded transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Adicionar
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 italic">Destaque atividades escolares, feiras de ciências, cargos de liderança ou o suporte diário na gestão da propriedade rural de sua família.</p>
+                    
+                    <div id="experience-form-container" class="space-y-3">
+                        <!-- Dynamic items are rendered here by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Section 5: Skills (Competencies) -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-1">5. Competências & Qualidades</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Suas Melhores Habilidades (separe por ponto e vírgula ';')</label>
+                        <input type="text" id="input-competencias" oninput="syncCanvas()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Trabalho em Equipe; Pontualidade; Informática Básica; Iniciativa">
+                        <span class="text-[10px] text-slate-400">Ex: Comunicação clara; Resolução de conflitos; Organização e gestão básica.</span>
+                    </div>
+                </div>
+
+                <!-- Section 6: Dynamic Training Courses -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b pb-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">6. Cursos de Capacitação</h3>
+                        <button type="button" onclick="addCourse()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-2.5 py-1 rounded transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Adicionar
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 italic">Insira cursos extracurriculares, oficinas realizadas pelo colégio, SENAR, EaD ou palestras técnicas regionais.</p>
+
+                    <div id="course-form-container" class="space-y-3">
+                        <!-- Dynamic items are rendered here by JavaScript -->
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Right Side: Canvas / Preview Section (Column Span 7) -->
+        <section class="lg:col-span-7 flex flex-col items-center">
+            
+            <!-- Canvas Customization Controls (Hidden in Print) -->
+            <div class="no-print w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm mb-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Aparência do Canvas:</span>
+                    <!-- Font selector -->
+                    <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                        <button onclick="changeStyle('font', 'sans')" class="px-2 py-1 text-xs font-semibold rounded bg-white text-slate-800 shadow-sm" id="btn-font-sans">Moderno</button>
+                        <button onclick="changeStyle('font', 'serif')" class="px-2 py-1 text-xs font-semibold rounded text-slate-600 hover:text-slate-900" id="btn-font-serif">Clássico</button>
+                    </div>
+                    <!-- Accent color selector -->
+                    <div class="flex gap-1">
+                        <button onclick="changeStyle('color', 'navy')" class="w-5 h-5 rounded-full bg-slate-800 border-2 border-white ring-2 ring-slate-800 ring-offset-0" id="color-navy" title="Azul Escuro"></button>
+                        <button onclick="changeStyle('color', 'green')" class="w-5 h-5 rounded-full bg-emerald-700 border-2 border-white ring-2 ring-transparent" id="color-green" title="Verde Floresta"></button>
+                        <button onclick="changeStyle('color', 'gray')" class="w-5 h-5 rounded-full bg-slate-600 border-2 border-white ring-2 ring-transparent" id="color-gray" title="Grafite"></button>
+                    </div>
+                </div>
+
+                <div class="w-full sm:w-auto">
+                    <!-- Global Print Action Button -->
+                    <button onclick="triggerPrint()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-5 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition shadow-md shadow-slate-900/10">
+                        <i class="fa-solid fa-file-pdf"></i> Baixar PDF / Imprimir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulated A4 Canvas -->
+            <div id="curriculum-canvas" class="print-area a4-canvas border border-slate-300 p-10 flex flex-col justify-between overflow-hidden shadow-2xl transition-all duration-300">
+                <div>
+                    <!-- Header Section of the Curriculum -->
+                    <div id="cv-header-accent" class="border-b-4 border-slate-800 pb-4 mb-6">
+                        <h1 id="out-nome" class="font-bold text-2xl tracking-tight text-slate-900 uppercase">Seu Nome Completo</h1>
+                        <p id="out-subtitulo" class="text-xs uppercase tracking-wider text-emerald-700 font-semibold mt-1">Estudante de Ensino Médio &bull; Projeto de Vida</p>
+                        
+                        <div class="grid grid-cols-2 gap-y-1.5 gap-x-4 mt-3 text-xs text-slate-600">
+                            <span id="out-endereco-block"><i class="fa-solid fa-location-dot text-slate-400 mr-1.5 w-3.5"></i><span id="out-endereco">Seu Endereço Completo</span></span>
+                            <span id="out-email-block"><i class="fa-solid fa-envelope text-slate-400 mr-1.5 w-3.5"></i><span id="out-email">email@profissional.com</span></span>
+                            <span id="out-tel-block"><i class="fa-solid fa-phone text-slate-400 mr-1.5 w-3.5"></i><span id="out-tel">(00) 00000-0000</span></span>
+                            <span><i class="fa-solid fa-graduation-cap text-slate-400 mr-1.5 w-3.5"></i>C.E. do Campo J.B.P.</span>
+                        </div>
+                    </div>
+
+                    <!-- Curriculum Core Content Grid -->
+                    <div class="space-y-6">
+                        <!-- Goal Section -->
+                        <div class="cv-section-block">
+                            <h2 class="cv-section-title text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1 mb-2">Objetivo Profissional</h2>
+                            <p id="out-objetivo" class="text-[12.5px] leading-relaxed text-slate-700 text-justify">Texto do seu objetivo. Conte o que você quer fazer de bom na sua vida profissional ao concluir os estudos.</p>
+                        </div>
+
+                        <!-- School Background Section -->
+                        <div class="cv-section-block">
+                            <h2 class="cv-section-title text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1 mb-2">Formação Acadêmica</h2>
+                            <div class="flex justify-between items-start text-xs font-semibold text-slate-800">
+                                <span>Colégio Estadual do Campo Jorgina Batista de Paula</span>
+                                <span id="out-conclusao">Conclusão: Dezembro de 2026</span>
+                            </div>
+                            <div class="text-[11.5px] text-slate-500 italic mt-0.5">Ensino Médio Regular &bull; 3º Ano do Ensino Médio</div>
+                        </div>
+
+                        <!-- Experience / Projects Section -->
+                        <div class="cv-section-block">
+                            <h2 class="cv-section-title text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1 mb-2.5">Experiências Práticas & Projetos</h2>
+                            <div id="out-experiencias-container" class="space-y-3.5">
+                                <!-- Dynamic items injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Skills and Talents List -->
+                        <div class="cv-section-block">
+                            <h2 class="cv-section-title text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1 mb-2.5">Competências & Diferenciais</h2>
+                            <ul id="out-habilidades" class="list-disc pl-5 text-[12px] text-slate-700 grid grid-cols-2 gap-y-1 gap-x-4">
+                                <!-- Dynamic items injected here -->
+                            </ul>
+                        </div>
+
+                        <!-- Courses or Workshops (Dynamic visibility) -->
+                        <div id="cv-courses-block" class="cv-section-block">
+                            <h2 class="cv-section-title text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1 mb-2.5">Cursos de Capacitação & Formação Complementar</h2>
+                            <div id="out-cursos-container" class="space-y-1.5">
+                                <!-- Dynamic courses injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Signatures or Meta (Hidden or very subtle in print) -->
+                <div class="border-t border-slate-200 pt-3 mt-4 flex justify-between items-center text-[10px] text-slate-400">
+                    <span>Documento Elaborado na disciplina de Projeto de Vida</span>
+                    <span class="italic font-medium">C.E.C. Jorgina Batista de Paula &bull; 2026</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom JS to manage state, templates, styling and print functionality -->
+    <script>
+        // Preset styling state
+        let currentFont = 'sans';
+        let currentAccent = 'navy';
+
+        // State variables for dynamic fields
+        let experiences = [];
+        let courses = [];
+
+        // Pre-designed templates suited for rural high school students
+        const samples = {
+            rural: {
+                nome: "Mariana Mendes de Souza",
+                email: "mariana.mendes@escola.pr.gov.br",
+                tel: "(43) 99887-1122",
+                endereco: "Distrito de Ribeirão Vermelho, Ribeirão do Pinhal - PR",
+                objetivo: "Inserção no mercado regional como Jovem Aprendiz ou Auxiliar Técnico, aplicando conhecimentos práticos em gestão agrícola, cooperativismo e sustentabilidade desenvolvidos na propriedade familiar.",
+                conclusao: "Dezembro de 2026",
+                competencias: "Trabalho em Equipe; Planejamento de Recursos; Liderança Comunitária; Adaptabilidade; Organização Básica",
+                experiences: [
+                    {
+                        titulo: "Auxiliar e Gestora Júnior de Produção",
+                        local: "Propriedade Familiar (Agricultura Familiar Sustentável)",
+                        inicio: "Jan/2024",
+                        fim: "Atual",
+                        desc: "Atuação direta no planejamento das safras, organização logística e monitoramento do manejo agroecológico de hortaliças. Liderança ativa em reuniões da associação de pequenos produtores da região."
+                    },
+                    {
+                        titulo: "Coordenadora de Projeto de Sustentabilidade",
+                        local: "Colégio Estadual do Campo Jorgina Batista de Paula",
+                        inicio: "Fev/2025",
+                        fim: "Nov/2025",
+                        desc: "Liderança no desenvolvimento do projeto escolar de horta comunitária orgânica e compostagem coletiva, estimulando boas práticas ambientais e de cooperação."
+                    }
+                ],
+                courses: [
+                    { nome: "Gestão de Propriedade de Base Rural", instituicao: "SENAR - Serviço Nacional de Aprendizagem Rural", carga: "40h", ano: "2025" },
+                    { nome: "Oficina de Cooperativismo Jovem", instituicao: "C.E. do Campo / Sicredi", carga: "12h", ano: "2025" }
+                ]
+            },
+            jovem: {
+                nome: "Lucas Gabriel de Oliveira",
+                email: "lucas.oliveira2026@gmail.com",
+                tel: "(43) 99112-3344",
+                endereco: "Bairro Central, Ribeirão do Pinhal - PR",
+                objetivo: "Busco oportunidade profissional como Jovem Aprendiz em setores administrativos ou de vendas, oferecendo proatividade, boa comunicação e capacidade de organização desenvolvidas em projetos integrados do colégio.",
+                conclusao: "Dezembro de 2026",
+                competencias: "Oratória e Comunicação; Informática Básica (Pacote Office); Organização de Arquivos; Resolução de Conflitos",
+                experiences: [
+                    {
+                        titulo: "Presidente de Grêmio Escolar & Representante",
+                        local: "Colégio Estadual do Campo Jorgina Batista de Paula",
+                        inicio: "Mar/2025",
+                        fim: "Dez/2025",
+                        desc: "Liderança na organização de assembleias, feiras de ciências e eventos beneficentes. Responsável pela facilitação da comunicação entre os alunos e a equipe pedagógica do colégio."
+                    }
+                ],
+                courses: [
+                    { nome: "Informática Essencial para o Trabalho", instituicao: "Polo Educacional PR", carga: "60h", ano: "2025" },
+                    { nome: "Oficina de Oratória e Introdução Administrativa", instituicao: "Curso Rápido EaD", carga: "20h", ano: "2026" }
+                ]
+            }
+        };
+
+        // Render Experience Inputs dynamically
+        function renderExperienceForm() {
+            const container = document.getElementById('experience-form-container');
+            container.innerHTML = '';
+            
+            experiences.forEach((exp, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-lg relative space-y-2 mb-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1 border-b border-slate-200 pb-1">
+                        <span class="text-xs font-bold text-emerald-700">Experiência #${idx + 1}</span>
+                        ${experiences.length > 1 ? `
+                            <button type="button" onclick="removeExperience(${idx})" class="text-red-500 hover:text-red-700 text-[11px] font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> Remover
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Cargo / Função / Liderança</label>
+                        <input type="text" value="${exp.titulo}" oninput="updateExperience(${idx}, 'titulo', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Auxiliar de Campo ou Líder de Classe">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Empresa / Fazenda / Instituição</label>
+                        <input type="text" value="${exp.local}" oninput="updateExperience(${idx}, 'local', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Propriedade Familiar ou Colégio Estadual">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Início</label>
+                            <input type="text" value="${exp.inicio}" oninput="updateExperience(${idx}, 'inicio', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Jan/2025">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Fim</label>
+                            <input type="text" value="${exp.fim}" oninput="updateExperience(${idx}, 'fim', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Dez/2025 ou Atual">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Descrição Curta das Atividades</label>
+                        <textarea oninput="updateExperience(${idx}, 'desc', this.value)" rows="2" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500 resize-none" placeholder="Ex: Atuei no planejamento e controle de estoque de insumos...">${exp.desc}</textarea>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateExperience(idx, field, value) {
+            experiences[idx][field] = value;
+            syncCanvas();
+        }
+
+        function addExperience() {
+            experiences.push({ titulo: '', local: '', inicio: '', fim: '', desc: '' });
+            renderExperienceForm();
+            syncCanvas();
+        }
+
+        function removeExperience(idx) {
+            experiences.splice(idx, 1);
+            renderExperienceForm();
+            syncCanvas();
+        }
+
+        // Render Courses Inputs dynamically
+        function renderCourseForm() {
+            const container = document.getElementById('course-form-container');
+            container.innerHTML = '';
+
+            courses.forEach((crs, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-lg relative space-y-2 mb-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1 border-b border-slate-200 pb-1">
+                        <span class="text-xs font-bold text-emerald-700">Curso #${idx + 1}</span>
+                        ${courses.length > 1 ? `
+                            <button type="button" onclick="removeCourse(${idx})" class="text-red-500 hover:text-red-700 text-[11px] font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> Remover
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nome do Curso / Capacitação</label>
+                        <input type="text" value="${crs.nome}" oninput="updateCourse(${idx}, 'nome', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: Empreendedorismo de Base Rural">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Instituição Organizadora</label>
+                        <input type="text" value="${crs.instituicao}" oninput="updateCourse(${idx}, 'instituicao', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: SENAR ou SEBRAE">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Carga Horária (Ex: 40h)</label>
+                            <input type="text" value="${crs.carga}" oninput="updateCourse(${idx}, 'carga', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: 40h">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Ano de Conclusão</label>
+                            <input type="text" value="${crs.ano}" oninput="updateCourse(${idx}, 'ano', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500" placeholder="Ex: 2025">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateCourse(idx, field, value) {
+            courses[idx][field] = value;
+            syncCanvas();
+        }
+
+        function addCourse() {
+            courses.push({ nome: '', instituicao: '', carga: '', ano: '' });
+            renderCourseForm();
+            syncCanvas();
+        }
+
+        function removeCourse(idx) {
+            courses.splice(idx, 1);
+            renderCourseForm();
+            syncCanvas();
+        }
+
+        // Populate form and canvas with template sample
+        function loadSample(key) {
+            const data = samples[key];
+            if (!data) return;
+
+            document.getElementById('input-nome').value = data.nome;
+            document.getElementById('input-email').value = data.email;
+            document.getElementById('input-tel').value = data.tel;
+            document.getElementById('input-endereco').value = data.endereco;
+            document.getElementById('input-objetivo').value = data.objetivo;
+            document.getElementById('input-conclusao').value = data.conclusao;
+            document.getElementById('input-competencias').value = data.competencias;
+
+            // Deep clone to prevent original template mutation
+            experiences = JSON.parse(JSON.stringify(data.experiences || []));
+            courses = JSON.parse(JSON.stringify(data.courses || []));
+
+            renderExperienceForm();
+            renderCourseForm();
+            syncCanvas();
+        }
+
+        // Sync inputs from left side to A4 Canvas dynamically
+        function syncCanvas() {
+            // Personal & contacts
+            const nome = document.getElementById('input-nome').value || "Seu Nome Completo";
+            document.getElementById('out-nome').innerText = nome;
+            
+            const email = document.getElementById('input-email').value || "email@profissional.com";
+            document.getElementById('out-email').innerText = email;
+
+            const tel = document.getElementById('input-tel').value || "(00) 00000-0000";
+            document.getElementById('out-tel').innerText = tel;
+
+            const endereco = document.getElementById('input-endereco').value || "Seu Endereço Completo";
+            document.getElementById('out-endereco').innerText = endereco;
+
+            // Objective
+            const obj = document.getElementById('input-objetivo').value || "Escreva um parágrafo que descreva suas aspirações, talentos e objetivos profissionais atuais.";
+            document.getElementById('out-objetivo').innerText = obj;
+
+            // Education
+            const concl = document.getElementById('input-conclusao').value || "Dezembro de 2026";
+            document.getElementById('out-conclusao').innerText = "Conclusão: " + concl;
+
+            // Render Dynamic Experiences in Canvas
+            const expContainer = document.getElementById('out-experiencias-container');
+            expContainer.innerHTML = '';
+            
+            const validExps = experiences.filter(exp => exp.titulo || exp.local || exp.desc);
+            if(validExps.length > 0) {
+                validExps.forEach(exp => {
+                    const item = document.createElement('div');
+                    item.className = 'space-y-0.5';
+                    item.innerHTML = `
+                        <div class="flex justify-between items-start text-xs font-semibold text-slate-800">
+                            <span>${exp.titulo || 'Cargo ou Título da Experiência'}</span>
+                            <span class="text-[10px] text-slate-500 font-normal">${(exp.inicio || exp.fim) ? `${exp.inicio} — ${exp.fim}` : 'Período'}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 italic">${exp.local || 'Local / Organização'}</div>
+                        <p class="text-[11px] leading-relaxed text-slate-600 text-justify mt-0.5">${exp.desc || 'Descrição detalhada das responsabilidades e competências desenvolvidas.'}</p>
+                    `;
+                    expContainer.appendChild(item);
+                });
+            } else {
+                expContainer.innerHTML = `
+                    <div class="text-xs text-slate-400 italic">Nenhuma experiência ou projeto inserido.</div>
+                `;
+            }
+
+            // Competencies (comma/semi-colon separated list converter)
+            const compRaw = document.getElementById('input-competencias').value || "Exemplo 1; Exemplo 2; Exemplo 3";
+            const compList = document.getElementById('out-habilidades');
+            compList.innerHTML = '';
+            
+            const splitChar = compRaw.includes(';') ? ';' : ',';
+            compRaw.split(splitChar).forEach(item => {
+                if (item.trim() !== '') {
+                    const li = document.createElement('li');
+                    li.innerText = item.trim();
+                    compList.appendChild(li);
+                }
+            });
+
+            // Render Dynamic Courses in Canvas
+            const coursesBlock = document.getElementById('cv-courses-block');
+            const coursesContainer = document.getElementById('out-cursos-container');
+            coursesContainer.innerHTML = '';
+
+            const validCourses = courses.filter(crs => crs.nome || crs.instituicao);
+            if (validCourses.length > 0) {
+                coursesBlock.style.display = 'block';
+                validCourses.forEach(crs => {
+                    const workload = crs.carga ? ` - Carga horária: ${crs.carga}` : '';
+                    const inst = crs.instituicao ? ` - ${crs.instituicao}` : '';
+                    const item = document.createElement('div');
+                    item.className = 'flex justify-between items-center text-[11px] text-slate-600 border-b border-dashed border-slate-100 pb-1';
+                    item.innerHTML = `
+                        <span><strong>${crs.nome || 'Nome do Curso'}</strong>${inst}${workload}</span>
+                        <span class="text-[10px] text-slate-500 whitespace-nowrap ml-2">${crs.ano || ''}</span>
+                    `;
+                    coursesContainer.appendChild(item);
+                });
+            } else {
+                coursesBlock.style.display = 'none';
+            }
+        }
+
+        // Styling controller for Canvas Preview
+        function changeStyle(type, value) {
+            const canvas = document.getElementById('curriculum-canvas');
+            const headerAccent = document.getElementById('cv-header-accent');
+            const subTitle = document.getElementById('out-subtitulo');
+            const secTitles = document.querySelectorAll('.cv-section-title');
+
+            if (type === 'font') {
+                currentFont = value;
+                if (value === 'sans') {
+                    canvas.classList.remove('font-serif');
+                    canvas.classList.add('font-sans');
+                    document.getElementById('btn-font-sans').className = 'px-2 py-1 text-xs font-semibold rounded bg-white text-slate-800 shadow-sm';
+                    document.getElementById('btn-font-serif').className = 'px-2 py-1 text-xs font-semibold rounded text-slate-600 hover:text-slate-900';
+                } else {
+                    canvas.classList.remove('font-sans');
+                    canvas.classList.add('font-serif');
+                    document.getElementById('btn-font-serif').className = 'px-2 py-1 text-xs font-semibold rounded bg-white text-slate-800 shadow-sm';
+                    document.getElementById('btn-font-sans').className = 'px-2 py-1 text-xs font-semibold rounded text-slate-600 hover:text-slate-900';
+                }
+            }
+
+            if (type === 'color') {
+                currentAccent = value;
+                // Clean current ring selection
+                document.querySelectorAll('[id^="color-"]').forEach(btn => {
+                    btn.classList.remove('ring-slate-800', 'ring-emerald-700', 'ring-slate-600');
+                    btn.classList.add('ring-transparent');
+                });
+
+                // Apply new palette styling to elements
+                if (value === 'navy') {
+                    headerAccent.style.borderColor = '#1e293b'; // slate-800
+                    subTitle.style.color = '#0f766e'; // teal-700
+                    secTitles.forEach(title => title.style.color = '#1e293b');
+                    document.getElementById('color-navy').classList.add('ring-slate-800');
+                    document.getElementById('color-navy').classList.remove('ring-transparent');
+                } else if (value === 'green') {
+                    headerAccent.style.borderColor = '#047857'; // emerald-700
+                    subTitle.style.color = '#15803d'; // green-700
+                    secTitles.forEach(title => title.style.color = '#047857');
+                    document.getElementById('color-green').classList.add('ring-emerald-700');
+                    document.getElementById('color-green').classList.remove('ring-transparent');
+                } else if (value === 'gray') {
+                    headerAccent.style.borderColor = '#4b5563'; // gray-600
+                    subTitle.style.color = '#374151'; // gray-700
+                    secTitles.forEach(title => title.style.color = '#4b5563');
+                    document.getElementById('color-gray').classList.add('ring-slate-600');
+                    document.getElementById('color-gray').classList.remove('ring-transparent');
+                }
+            }
+        }
+
+        // Action window print trigger
+        function triggerPrint() {
+            window.print();
+        }
+
+        // Initialize with default state on window load
+        window.onload = function() {
+            // Load rural sample directly to make the initial start easy
+            loadSample('rural');
+            changeStyle('color', 'green');
+        }
+    </script>
+</body>
+</html>
